@@ -7,7 +7,7 @@ import { HTTPFacilitatorClient } from "@x402/core/server";
 // Payments go straight to Mollik's MetaMask wallet on Base. No money
 // leaves his wallet to run this API; buyers pay INTO this address.
 const PAY_TO = "0x85bc619349f7e8603eaf94c886556470f2c95024";
-const PRICE = "$0.005"; // USDC on Base, per call
+const PRICE = "$0.001"; // USDC on Base, per call
 
 // One quote per day, picked by date so the answer is stable all day
 // (vAPI checks hourly — a stable answer can never fail on content).
@@ -103,7 +103,7 @@ class LoggingFacilitatorClient extends HTTPFacilitatorClient {
 const ACCEPTS_ENTRY = {
   scheme: "exact",
   network: "eip155:8453",
-  amount: "5000",
+  amount: "1000",
   asset: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
   payTo: PAY_TO,
   maxTimeoutSeconds: 60,
@@ -171,7 +171,7 @@ app.use("/quote", async (c, next) => {
   await next();
 });
 
-// Paid endpoint: $0.005 USDC on Base (x402 v2, exact scheme).
+// Paid endpoint: $0.001 USDC on Base (x402 v2, exact scheme).
 // Unpaid requests get HTTP 402 with the payment details — that is the
 // x402 protocol, not an error. No API key, no account, no signup.
 app.use(
@@ -187,7 +187,7 @@ app.use(
             maxTimeoutSeconds: 60,
           },
         ],
-        description: "One daily motivational quote. $0.005 USDC per call on Base.",
+        description: "One daily motivational quote. $0.001 USDC per call on Base.",
       },
     },
     resourceServer,
@@ -198,7 +198,7 @@ app.use(
 app.get("/", (c) =>
   c.json({
     name: "Mollik Daily Quote API",
-    paid_endpoint: "GET /quote — $0.005 USDC on Base (x402 v2)",
+    paid_endpoint: "GET /quote — $0.001 USDC on Base (x402 v2)",
     payTo: PAY_TO,
     docs: "/llms.txt",
     health: "/health",
@@ -216,7 +216,7 @@ app.get("/llms.txt", (c) => {
     "One motivational quote per day. Paid endpoint, no API key, no account.",
     "",
     "## Paid endpoint",
-    "- GET /quote — price $0.005 USDC on Base, paid in x402 v2 (HTTP 402 first).",
+    "- GET /quote — price $0.001 USDC on Base, paid in x402 v2 (HTTP 402 first).",
     "- Pay to: 0x85bc619349f7e8603eaf94c886556470f2c95024",
     "- Response: { quote, author, date }",
     "",
@@ -227,7 +227,7 @@ app.get("/llms.txt", (c) => {
   return c.text(text, 200, { "Content-Type": "text/plain; charset=utf-8" });
 });
 
-// Paid: only runs after the $0.005 payment is verified and settled.
+// Paid: only runs after the $0.001 payment is verified and settled.
 app.get("/quote", (c) => {
   const day = Math.floor(Date.now() / 86_400_000);
   const pick = QUOTES[day % QUOTES.length];
