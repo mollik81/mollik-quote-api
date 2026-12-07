@@ -3,6 +3,7 @@ import { serve } from "@hono/node-server";
 import { paymentMiddleware, x402ResourceServer } from "@x402/hono";
 import { ExactEvmScheme } from "@x402/evm/exact/server";
 import { HTTPFacilitatorClient } from "@x402/core/server";
+import { facilitator } from "@payai/facilitator";
 
 // Payments go straight to Mollik's MetaMask wallet on Base. No money
 // leaves his wallet to run this API; buyers pay INTO this address.
@@ -110,9 +111,13 @@ const ACCEPTS_ENTRY = {
   extra: { name: "USD Coin", version: "2" },
 };
 
-const facilitatorClient = new LoggingFacilitatorClient({
-  url: "https://facilitator.payai.network",
-});
+// v1.2.0: authenticated facilitator. The anonymous free allowance
+// (1,000 credits per receiving wallet, shared IP pools on Railway
+// drain it faster) ran out, so incoming payments started being
+// rejected at settlement. @payai/facilitator reads
+// PAYAI_API_KEY_ID / PAYAI_API_KEY_SECRET from the environment and
+// signs requests, drawing on the account's own free credits.
+const facilitatorClient = new LoggingFacilitatorClient(facilitator);
 const resourceServer = new x402ResourceServer(facilitatorClient).register(
   "eip155:8453",
   new ExactEvmScheme(),
